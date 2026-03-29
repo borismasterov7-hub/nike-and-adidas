@@ -1,0 +1,419 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  ChevronRight, 
+  Zap, 
+  Shield, 
+  TrendingUp, 
+  ExternalLink, 
+  Menu, 
+  X,
+  ArrowRight,
+  CheckCircle2,
+  Info
+} from 'lucide-react';
+
+interface ShoeCardProps {
+  brand: 'Nike' | 'Adidas';
+  name: string;
+  description: string;
+  price: string;
+  image: string;
+  buyUrl: string;
+}
+
+const ShoeCard = ({ brand, name, description, price, image, buyUrl }: ShoeCardProps) => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="group relative overflow-hidden rounded-2xl bg-white shadow-lg transition-all hover:shadow-2xl border border-gray-100"
+      id={`shoe-${name.toLowerCase().replace(/\s+/g, '-')}`}
+    >
+      <div className="aspect-[4/3] overflow-hidden">
+        <img 
+          src={image} 
+          alt={name} 
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          referrerPolicy="no-referrer"
+        />
+        <div className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+          brand === 'Nike' ? 'bg-black text-white' : 'bg-blue-600 text-white'
+        }`}>
+          {brand}
+        </div>
+      </div>
+      <div className="p-6">
+        <h3 className="text-xl font-bold text-gray-900 mb-2">{name}</h3>
+        <p className="text-gray-600 text-sm mb-4 line-clamp-2">{description}</p>
+        <div className="flex items-center justify-between mt-auto">
+          <span className="text-2xl font-black text-gray-900">{price}</span>
+          <button 
+            onClick={() => window.open(buyUrl, '_blank')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-colors ${
+              brand === 'Nike' 
+                ? 'bg-black text-white hover:bg-gray-800' 
+                : 'bg-blue-600 text-white hover:bg-blue-700'
+            }`}
+            id={`buy-btn-${name.toLowerCase().replace(/\s+/g, '-')}`}
+          >
+            Buy Now <ExternalLink size={16} />
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const ComparisonSection = ({ title, icon: Icon, nikeText, adidasText, reverse = false }: { 
+  title: string; 
+  icon: any; 
+  nikeText: string; 
+  adidasText: string;
+  reverse?: boolean;
+}) => {
+  return (
+    <div className="py-16 border-b border-gray-100" id={`comparison-${title.toLowerCase()}`}>
+      <div className="flex items-center gap-3 mb-8">
+        <div className="p-2 bg-orange-100 text-orange-600 rounded-lg">
+          <Icon size={24} />
+        </div>
+        <h2 className="text-3xl font-bold text-gray-900">{title}</h2>
+      </div>
+      <div className={`grid md:grid-cols-2 gap-12 ${reverse ? 'md:flex-row-reverse' : ''}`}>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-gray-400 uppercase tracking-widest">
+            <div className="w-8 h-[1px] bg-gray-300"></div>
+            Nike
+          </div>
+          <p className="text-lg text-gray-700 leading-relaxed italic">
+            "{nikeText}"
+          </p>
+        </div>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-blue-400 uppercase tracking-widest">
+            <div className="w-8 h-[1px] bg-blue-200"></div>
+            Adidas
+          </div>
+          <p className="text-lg text-gray-700 leading-relaxed italic">
+            "{adidasText}"
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const nikeShoes: ShoeCardProps[] = [
+    {
+      brand: 'Nike',
+      name: 'Air Zoom Pegasus 40',
+      description: 'The workhorse with wings. A responsive ride for every run, featuring dual Zoom Air units.',
+      price: '$130',
+      image: 'https://picsum.photos/seed/nike-pegasus/800/600',
+      buyUrl: 'https://www.nike.com/t/air-zoom-pegasus-40-road-running-shoes-9r9G9m'
+    },
+    {
+      brand: 'Nike',
+      name: 'Vaporfly 3',
+      description: 'Built for speed. The leader of the pack for marathon racing with ZoomX foam and carbon fiber plate.',
+      price: '$250',
+      image: 'https://picsum.photos/seed/nike-vaporfly/800/600',
+      buyUrl: 'https://www.nike.com/t/vaporfly-3-road-racing-shoes-8W9G9m'
+    }
+  ];
+
+  const adidasShoes: ShoeCardProps[] = [
+    {
+      brand: 'Adidas',
+      name: 'Ultraboost Light',
+      description: 'Experience epic energy. Our lightest Ultraboost ever, featuring innovative Light BOOST technology.',
+      price: '$190',
+      image: 'https://picsum.photos/seed/adidas-ultraboost/800/600',
+      buyUrl: 'https://www.adidas.com/us/ultraboost-light-running-shoes/HQ6339.html'
+    },
+    {
+      brand: 'Adidas',
+      name: 'Adizero Adios Pro 3',
+      description: 'The ultimate long-distance racing shoe. ENERGYRODS 2.0 limit energy loss for a snappy feel.',
+      price: '$250',
+      image: 'https://picsum.photos/seed/adidas-adizero/800/600',
+      buyUrl: 'https://www.adidas.com/us/adizero-adios-pro-3-running-shoes/GX9777.html'
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-gray-900 selection:bg-orange-100 selection:text-orange-900">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100" id="main-nav">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 bg-black rounded-xl flex items-center justify-center text-white font-black italic text-xl">
+                S
+              </div>
+              <span className="text-xl font-black tracking-tighter uppercase">Sole Battle</span>
+            </div>
+            
+            <div className="hidden md:flex items-center gap-8">
+              <a href="#comparison" className="text-sm font-semibold hover:text-orange-600 transition-colors">Comparison</a>
+              <a href="#nike" className="text-sm font-semibold hover:text-orange-600 transition-colors">Nike Collection</a>
+              <a href="#adidas" className="text-sm font-semibold hover:text-orange-600 transition-colors">Adidas Collection</a>
+              <button className="bg-black text-white px-6 py-2 rounded-full text-sm font-bold hover:bg-gray-800 transition-all">
+                Join Community
+              </button>
+            </div>
+
+            <button 
+              className="md:hidden p-2"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              id="mobile-menu-toggle"
+            >
+              {isMenuOpen ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="fixed top-20 left-0 right-0 z-40 bg-white border-b border-gray-100 md:hidden overflow-hidden"
+            id="mobile-menu"
+          >
+            <div className="px-4 py-6 space-y-4">
+              <a href="#comparison" className="block text-lg font-bold" onClick={() => setIsMenuOpen(false)}>Comparison</a>
+              <a href="#nike" className="block text-lg font-bold" onClick={() => setIsMenuOpen(false)}>Nike Collection</a>
+              <a href="#adidas" className="block text-lg font-bold" onClick={() => setIsMenuOpen(false)}>Adidas Collection</a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Hero Section */}
+      <header className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden" id="hero">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-3xl"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-bold uppercase tracking-widest mb-6">
+              <TrendingUp size={14} /> 2026 Running Guide
+            </div>
+            <h1 className="text-6xl lg:text-8xl font-black tracking-tight leading-[0.9] mb-8">
+              THE ULTIMATE <span className="text-orange-600">STRIDE</span> SHOWDOWN.
+            </h1>
+            <p className="text-xl text-gray-600 leading-relaxed mb-10 max-w-2xl">
+              Nike vs Adidas. It's the rivalry that defines the track. We dive deep into the foam, the fit, and the feel to help you choose your next personal best.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <a href="#comparison" className="bg-black text-white px-8 py-4 rounded-full font-bold flex items-center gap-2 hover:bg-gray-800 transition-all group">
+                Read Comparison <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
+              </a>
+              <a href="#nike" className="border-2 border-gray-200 px-8 py-4 rounded-full font-bold hover:border-black transition-all">
+                Explore Shoes
+              </a>
+            </div>
+          </motion.div>
+        </div>
+        
+        {/* Decorative Background Elements */}
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gray-50 -z-10 skew-x-12 translate-x-1/4"></div>
+        <div className="absolute top-1/2 right-10 -translate-y-1/2 hidden lg:block">
+          <motion.div 
+            animate={{ y: [0, -20, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="relative"
+          >
+            <img 
+              src="https://picsum.photos/seed/running-shoe-hero/600/800" 
+              alt="Running Shoe" 
+              className="w-[400px] rounded-3xl shadow-2xl rotate-6"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-xl max-w-[200px]">
+              <div className="flex items-center gap-1 text-orange-500 mb-2">
+                {[...Array(5)].map((_, i) => <CheckCircle2 key={i} size={16} fill="currentColor" />)}
+              </div>
+              <p className="text-sm font-bold">"The best cushioning I've ever felt."</p>
+              <p className="text-xs text-gray-400 mt-1">— Pro Runner</p>
+            </div>
+          </motion.div>
+        </div>
+      </header>
+
+      {/* Comparison Content */}
+      <section className="py-24 bg-white" id="comparison">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-20">
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">HEAD TO HEAD</h2>
+            <p className="text-gray-500 max-w-xl mx-auto">Breaking down the core differences between the two giants of the industry.</p>
+          </div>
+
+          <ComparisonSection 
+            title="Cushioning Tech"
+            icon={Zap}
+            nikeText="Nike's ZoomX foam remains the gold standard for energy return. It's incredibly lightweight and bouncy, providing that 'trampoline' effect that racers crave."
+            adidasText="Adidas Lightstrike Pro and BOOST offer a more stable, consistent feel. While ZoomX is about pure bounce, BOOST is about durability and reliable energy return over hundreds of miles."
+          />
+
+          <ComparisonSection 
+            title="Durability"
+            icon={Shield}
+            nikeText="Nike performance shoes often trade durability for weight. You might get 200-300 high-quality miles out of a pair of Vaporflys before the foam starts to lose its magic."
+            adidasText="Adidas is the king of longevity. Continental rubber outsoles and the resilient nature of BOOST foam mean you can often push these shoes past the 500-mile mark with ease."
+            reverse
+          />
+
+          <ComparisonSection 
+            title="Fit & Feel"
+            icon={Info}
+            nikeText="Nike tends to have a narrower, more 'locked-in' athletic fit. Their Flyknit uppers are legendary for providing a second-skin feel that moves with your foot."
+            adidasText="Adidas often caters to a slightly wider foot and prioritizes step-in comfort. Their Primeknit is soft and accommodating, making them excellent for all-day wear beyond just running."
+          />
+        </div>
+      </section>
+
+      {/* Nike Collection */}
+      <section className="py-24 bg-gray-50" id="nike">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div>
+              <h2 className="text-5xl font-black italic tracking-tighter mb-2">NIKE RUNNING</h2>
+              <p className="text-gray-500">Innovation that moves you forward.</p>
+            </div>
+            <a href="https://www.nike.com/running" target="_blank" className="text-sm font-bold flex items-center gap-2 hover:underline">
+              View All Nike <ChevronRight size={16} />
+            </a>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {nikeShoes.map((shoe, index) => (
+              <ShoeCard key={index} {...shoe} />
+            ))}
+            <div className="bg-black rounded-2xl p-8 flex flex-col justify-center text-white">
+              <h3 className="text-3xl font-bold mb-4">The Nike Advantage</h3>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center gap-2 text-sm text-gray-300">
+                  <CheckCircle2 size={16} className="text-orange-500" /> Leading Carbon Plate Tech
+                </li>
+                <li className="flex items-center gap-2 text-sm text-gray-300">
+                  <CheckCircle2 size={16} className="text-orange-500" /> Ultra-lightweight Materials
+                </li>
+                <li className="flex items-center gap-2 text-sm text-gray-300">
+                  <CheckCircle2 size={16} className="text-orange-500" /> Iconic Aesthetic Design
+                </li>
+              </ul>
+              <button className="mt-auto w-full py-3 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-colors">
+                Explore Tech
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Adidas Collection */}
+      <section className="py-24 bg-white" id="adidas">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div>
+              <h2 className="text-5xl font-black italic tracking-tighter mb-2 text-blue-600">ADIDAS RUNNING</h2>
+              <p className="text-gray-500">Performance meets sustainability.</p>
+            </div>
+            <a href="https://www.adidas.com/us/running" target="_blank" className="text-sm font-bold flex items-center gap-2 hover:underline">
+              View All Adidas <ChevronRight size={16} />
+            </a>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {adidasShoes.map((shoe, index) => (
+              <ShoeCard key={index} {...shoe} />
+            ))}
+            <div className="bg-blue-600 rounded-2xl p-8 flex flex-col justify-center text-white">
+              <h3 className="text-3xl font-bold mb-4">The Adidas Advantage</h3>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center gap-2 text-sm text-blue-100">
+                  <CheckCircle2 size={16} className="text-white" /> Continental™ Rubber Grip
+                </li>
+                <li className="flex items-center gap-2 text-sm text-blue-100">
+                  <CheckCircle2 size={16} className="text-white" /> Sustainable Parley Ocean Plastic
+                </li>
+                <li className="flex items-center gap-2 text-sm text-blue-100">
+                  <CheckCircle2 size={16} className="text-white" /> Superior Energy Return
+                </li>
+              </ul>
+              <button className="mt-auto w-full py-3 bg-white text-blue-600 font-bold rounded-xl hover:bg-blue-50 transition-colors">
+                Explore Tech
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Verdict Section */}
+      <section className="py-24 bg-black text-white overflow-hidden relative" id="verdict">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="text-5xl lg:text-7xl font-black mb-8 leading-none">THE FINAL <span className="text-orange-500">VERDICT.</span></h2>
+              <div className="space-y-6 text-lg text-gray-400">
+                <p>
+                  If you're looking for the absolute fastest shoe for race day and don't mind a shorter lifespan, <span className="text-white font-bold">Nike</span> is your winner. Their aggressive geometry and ZoomX foam are hard to beat when every second counts.
+                </p>
+                <p>
+                  However, if you want a reliable, comfortable, and incredibly durable daily trainer that can also handle long runs with ease, <span className="text-blue-400 font-bold">Adidas</span> takes the crown. The Ultraboost series remains a fan favorite for a reason.
+                </p>
+              </div>
+              <div className="mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
+                <p className="text-sm font-bold text-white mb-2 uppercase tracking-widest">Editor's Choice</p>
+                <p className="text-xl font-medium italic">"For most runners, the Adidas Ultraboost Light offers the best balance of performance and value in 2026."</p>
+              </div>
+            </div>
+            <div className="relative">
+              <div className="aspect-square bg-gradient-to-br from-orange-500 to-blue-600 rounded-full blur-[100px] opacity-20 absolute inset-0"></div>
+              <img 
+                src="https://picsum.photos/seed/running-finish/800/800" 
+                alt="Finish Line" 
+                className="rounded-3xl relative z-10 grayscale hover:grayscale-0 transition-all duration-700"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-white py-12 border-t border-gray-100" id="footer">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white font-black italic">
+                S
+              </div>
+              <span className="text-lg font-black tracking-tighter uppercase">Sole Battle</span>
+            </div>
+            <div className="flex gap-8 text-sm font-semibold text-gray-500">
+              <a href="#" className="hover:text-black transition-colors">Privacy</a>
+              <a href="#" className="hover:text-black transition-colors">Terms</a>
+              <a href="#" className="hover:text-black transition-colors">Contact</a>
+            </div>
+            <p className="text-sm text-gray-400">© 2026 Sole Battle. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
